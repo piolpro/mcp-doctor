@@ -14,7 +14,7 @@ def finding(rule, severity, message, path=None):
 
 def validate_config(config):
     findings = []
-    servers = config.get("mcpServers")
+    servers = config.get("mcpServers") if isinstance(config, dict) else None
     if not isinstance(servers, dict) or not servers:
         return [finding("MCP001", "error", "configuration must contain a non-empty mcpServers object", "mcpServers")]
     for name, server in servers.items():
@@ -36,6 +36,8 @@ def validate_config(config):
 
 def validate_tool_schema(tool):
     findings = []
+    if not isinstance(tool, dict):
+        return [finding("MCP100", "error", "tool must be an object")]
     name = tool.get("name")
     if not isinstance(name, str) or not NAME_RE.match(name):
         findings.append(finding("MCP101", "error", "tool name must start with a letter and use only letters, digits, hyphen or underscore", "name"))
